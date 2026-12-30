@@ -1,10 +1,10 @@
 :root {
-  --bg-canvas: #f5f6f8;
+  --bg-canvas: #f7f8fa;
   --bg-surface: #ffffff;
-  --bg-subtle: #f8fafc;
-  --bg-muted: #f1f5f9;
-  --border-hairline: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --bg-subtle: #f9fafb;
+  --bg-muted: #f2f4f7;
+  --border-hairline: rgba(15, 23, 42, 0.07);
+  --border-strong: rgba(15, 23, 42, 0.14);
 
   --ink-primary: #0f172a;
   --ink-secondary: #334155;
@@ -85,15 +85,15 @@ button {
 }
 
 .sidebar {
-  width: 256px;
+  width: 264px;
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  border-right: 1px solid rgba(226, 232, 240, 0.85);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-right: 1px solid var(--border-hairline);
   display: flex;
   flex-direction: column;
-  padding: 20px 14px 16px;
+  padding: 28px 18px 22px;
   position: sticky;
   top: 0;
   height: 100vh;
@@ -103,10 +103,10 @@ button {
 .brand-header {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 4px 8px 20px;
+  gap: 12px;
+  padding: 4px 8px 24px;
   border-bottom: 1px solid var(--border-hairline);
-  margin-bottom: 16px;
+  margin-bottom: 22px;
 }
 
 .brand-mark {
@@ -238,8 +238,9 @@ button {
 .main-area {
   flex: 1;
   min-width: 0;
-  padding: 24px 28px 48px;
-  max-width: 1480px;
+  padding: 36px 40px 64px;
+  max-width: 1440px;
+  margin: 0 auto;
 }
 
 /* ---------- Page Header ---------- */
@@ -247,23 +248,25 @@ button {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
+  gap: 20px;
+  margin-bottom: 28px;
   flex-wrap: wrap;
 }
 
 .page-title {
   margin: 0;
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 700;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
   color: var(--ink-primary);
 }
 
 .page-desc {
-  margin: 4px 0 0;
-  font-size: 13.5px;
+  margin: 6px 0 0;
+  font-size: 14px;
   color: var(--ink-muted);
+  max-width: 62ch;
 }
 
 .header-actions {
@@ -277,24 +280,25 @@ button {
 .panel {
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xs);
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 8px 24px rgba(15, 23, 42, 0.03);
 }
 
 .panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px 18px;
+  gap: 14px;
+  padding: 18px 24px;
   border-bottom: 1px solid var(--border-hairline);
   flex-wrap: wrap;
 }
 
 .panel-title {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 600;
+  letter-spacing: -0.015em;
   color: var(--ink-primary);
   display: flex;
   align-items: center;
@@ -302,7 +306,7 @@ button {
 }
 
 .panel-body {
-  padding: 18px;
+  padding: 24px;
 }
 
 /* ---------- Buttons ---------- */
@@ -1029,20 +1033,21 @@ button {
   min-height: 100vh;
   display: grid;
   place-items: center;
-  padding: 24px;
-  background: linear-gradient(160deg, #f8fafc 0%, #eef4f3 100%);
+  padding: 32px 24px;
+  background: radial-gradient(circle at 20% 10%, rgba(15, 118, 110, 0.05), transparent 45%),
+              linear-gradient(165deg, #fbfcfd 0%, #f3f6f6 100%);
 }
 
 .login-card {
   width: 100%;
-  max-width: 420px;
-  background: rgba(255, 255, 255, 0.9);
+  max-width: 440px;
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  border-radius: 20px;
-  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.1), 0 2px 6px rgba(15, 23, 42, 0.04);
-  padding: 30px 28px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 22px;
+  box-shadow: 0 28px 72px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.03);
+  padding: 40px 36px;
   animation: sheetRise 320ms var(--ease-spring);
 }
 
