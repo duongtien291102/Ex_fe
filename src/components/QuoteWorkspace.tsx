@@ -580,14 +580,13 @@ export function QuoteWorkspace({
             id="btn-fill-existing-xlsx"
             type="button"
             className="btn btn-secondary"
-            disabled={items.length === 0}
             onClick={() => {
               setFillTargetSheet(activeSheet);
               setFillModalOpen(true);
             }}
           >
             <FileSpreadsheet size={15} />
-            Đổ vào file Excel sẵn có
+            {templateExcelFile ? `Excel: ${templateExcelFile.name}` : 'Đổ vào file Excel sẵn có'}
           </button>
           <button
             id="btn-save-quote"
@@ -1418,14 +1417,20 @@ export function QuoteWorkspace({
                 </>
               )}
 
+              {items.length === 0 && (
+                <div className="banner info" style={{ marginTop: 14, marginBottom: 0 }}>
+                  Bạn có thể <strong>chọn sẵn file Excel và Sheet đích trước</strong>, rồi bấm <strong>Xong</strong> để tiếp tục dán tin nhắn, tải sơ đồ hoặc chụp ảnh — hệ thống sẽ nhớ file bạn đã chọn.
+                </div>
+              )}
+
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 18 }}>
                 <button type="button" className="btn btn-secondary" onClick={() => setFillModalOpen(false)}>
-                  Hủy
+                  {items.length === 0 && templateExcelFile ? 'Xong, quay lại nhập liệu' : 'Hủy'}
                 </button>
                 <button
                   type="button"
                   className="btn btn-primary"
-                  disabled={!templateExcelFile || busyFill}
+                  disabled={!templateExcelFile || items.length === 0 || busyFill}
                   onClick={handleFillWorkbookSubmit}
                 >
                   {busyFill ? <Loader2 size={15} className="spin" /> : <Download size={15} />}
