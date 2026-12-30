@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, EyeOff, Loader2, Lock, ShieldCheck, User, Zap } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Lock, User, Zap } from 'lucide-react';
 import { api, setStoredToken } from '../api/client';
 import type { UserInfo } from '../types';
 
@@ -113,35 +113,6 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
             {loading ? 'Đang xác thực...' : 'Đăng nhập'}
           </button>
         </form>
-
-        <div className="demo-box">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, color: 'var(--ink-primary)' }}>
-            <ShieldCheck size={15} color="var(--brand)" />
-            Tài khoản tạo sẵn (bấm để điền nhanh):
-          </div>
-          <div className="demo-creds">
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => {
-                setUsername('admin');
-                setPassword('Admin@123');
-              }}
-            >
-              Admin tổng (admin / Admin@123)
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => {
-                setUsername('nhanvien');
-                setPassword('Staff@123');
-              }}
-            >
-              Nhân viên (nhanvien / Staff@123)
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );

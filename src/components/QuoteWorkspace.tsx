@@ -42,16 +42,6 @@ interface QuoteWorkspaceProps {
   onCatalogUpdated: () => void;
 }
 
-const SAMPLE_MESSAGE = `[Tủ phân phối xưởng 2]
-- 2 cái MCCB 3P 100A Schneider
-- 10 cái MCB 2P 32A Schneider
-- 3 khởi động từ 32A 220V
-- 1 vỏ tủ điện 800x600x250
-
-[Tủ chiếu sáng văn phòng]
-- 8 cái MCB 1P 16A Schneider
-- 6 đèn báo pha LED 220V`;
-
 function computeTotals(items: DraftQuoteItem[], discountPercent: number, vatPercent: number) {
   const subtotal = items.reduce((sum, it) => sum + Math.round((it.quantity || 0) * (it.unit_price || 0)), 0);
   const disc = Math.round(subtotal * (Math.min(Math.max(discountPercent || 0, 0), 100) / 100));
@@ -715,14 +705,6 @@ export function QuoteWorkspace({
                 <label className="field-label" htmlFor="message-input" style={{ margin: 0 }}>
                   Dán tin nhắn khách gửi (có thể chia nhiều sheet bằng <code>[Tên sheet]</code>)
                 </label>
-                <button
-                  id="btn-fill-sample"
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => setMessageText(SAMPLE_MESSAGE)}
-                >
-                  Điền tin nhắn mẫu 2 sheet
-                </button>
               </div>
               <textarea
                 id="message-input"

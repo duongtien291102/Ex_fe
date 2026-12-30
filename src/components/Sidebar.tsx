@@ -114,7 +114,7 @@ export function Sidebar({
                 <span className="status-dot offline" />
                 <span>Mất kết nối Backend</span>
               </div>
-              <div className="status-detail">Kiểm tra FastAPI đang chạy tại cổng 8000.</div>
+              <div className="status-detail">Không kết nối được máy chủ API. Vui lòng thử lại.</div>
             </>
           ) : health?.ai_configured ? (
             <>
@@ -131,7 +131,7 @@ export function Sidebar({
                 <span>Chờ gắn Gemini API Key</span>
               </div>
               <div className="status-detail">
-                Đang chạy chế độ demo. Thêm <code>GEMINI_API_KEY</code> để kích hoạt AI Vision thật.
+                Chưa cấu hình khóa AI. Liên hệ quản trị viên để kích hoạt AI Vision.
               </div>
             </>
           )}
