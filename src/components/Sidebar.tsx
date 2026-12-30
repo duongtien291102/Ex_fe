@@ -1,7 +1,7 @@
-import { Database, FileSpreadsheet, History, LogOut, ShieldCheck, Zap } from 'lucide-react';
+import { Cloud, Database, FileSpreadsheet, History, LogOut, ShieldCheck, Zap } from 'lucide-react';
 import type { HealthStatus, UserInfo } from '../types';
 
-export type ActiveTab = 'workspace' | 'catalog' | 'history' | 'admin';
+export type ActiveTab = 'workspace' | 'catalog' | 'history' | 'attachments' | 'admin';
 
 interface SidebarProps {
   activeTab: ActiveTab;
@@ -67,6 +67,16 @@ export function Sidebar({
           <History size={17} />
           <span>{currentUser.role === 'admin' ? 'Kiểm soát báo giá' : 'Lịch sử báo giá'}</span>
           <span className="nav-badge">{historyCount}</span>
+        </button>
+
+        <button
+          id="nav-attachments"
+          type="button"
+          className={`nav-btn ${activeTab === 'attachments' ? 'active' : ''}`}
+          onClick={() => onChangeTab('attachments')}
+        >
+          <Cloud size={17} />
+          <span>Kho file gốc</span>
         </button>
 
         {currentUser.role === 'admin' && (

@@ -1,4 +1,5 @@
 import type {
+  AttachmentItem,
   AuditLogItem,
   ExcelInspectResponse,
   HealthStatus,
@@ -319,6 +320,30 @@ export const api = {
     if (!res.ok) throw new Error('Không thể tải file Excel báo giá.');
     const blob = await res.blob();
     triggerDownload(blob, `${quoteCode}.xlsx`);
+  },
+
+  async listAttachments(quoteId?: number): Promise<AttachmentItem[]> {
+    const qs = quoteId !== undefined ? `?quote_id=${quoteId}` : '';
+    return requestJson<AttachmentItem[]>(`/api/attachments${qs}`);
+  },
+
+  async uploadAttachment(file: File, sourceType = 'document', quoteId?: number): Promise<AttachmentItem> {
+    const form = new FormData();
+    form.append('file', file);
+    form.append('source_type', sourceType);
+    if (quoteId !== undefined) form.append('quote_id', String(quoteId));
+    return requestJson<AttachmentItem>('/api/attachments/upload', {
+      method: 'POST',
+      body: form,
+    });
+  },
+
+  async getAttachmentDownloadUrl(id: number): Promise<{ download_url: string; original_filename: string }> {
+    return requestJson<{ download_url: string; original_filename: string }>(`/api/attachments/${id}/download-url`);
+  },
+
+  async deleteAttachment(id: number): Promise<{ deleted: boolean }> {
+    return requestJson<{ deleted: boolean }>(`/api/attachments/${id}`, { method: 'DELETE' });
   },
 };
 

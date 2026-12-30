@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { api, getStoredToken, setOnUnauthorized, setStoredToken } from './api/client';
 import { AdminPanel } from './components/AdminPanel';
+import { AttachmentsManager } from './components/AttachmentsManager';
 import { CatalogManager } from './components/CatalogManager';
 import { LoginPage } from './components/LoginPage';
 import { QuoteHistory } from './components/QuoteHistory';
@@ -130,6 +131,8 @@ export default function App() {
             onRefresh={loadWorkspaceData}
           />
         )}
+
+        {activeTab === 'attachments' && <AttachmentsManager />}
 
         {activeTab === 'admin' && currentUser.role === 'admin' && <AdminPanel currentUser={currentUser} />}
       </main>

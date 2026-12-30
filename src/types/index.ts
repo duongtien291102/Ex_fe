@@ -3,6 +3,19 @@ export interface HealthStatus {
   ai_configured: boolean;
   ai_provider: string;
   ai_model: string;
+  r2_configured?: boolean;
+}
+
+export interface AttachmentItem {
+  id: number;
+  quote_id: number | null;
+  original_filename: string;
+  content_type: string;
+  size_bytes: number;
+  source_type: string;
+  uploaded_by: string;
+  created_at: string;
+  download_url?: string | null;
 }
 
 export type UserRole = 'admin' | 'staff';
