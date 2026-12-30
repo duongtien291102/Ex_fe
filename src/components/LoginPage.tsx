@@ -59,7 +59,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
               Tên đăng nhập
             </label>
             <div style={{ position: 'relative' }}>
-              <User size={15} style={{ position: 'absolute', left: 11, top: 11, color: 'var(--ink-muted)' }} />
+              <User size={15} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: 'var(--ink-muted)', pointerEvents: 'none' }} />
               <input
                 id="login-username"
                 className="input"
@@ -78,7 +78,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
               Mật khẩu
             </label>
             <div style={{ position: 'relative' }}>
-              <Lock size={15} style={{ position: 'absolute', left: 11, top: 11, color: 'var(--ink-muted)' }} />
+              <Lock size={15} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: 'var(--ink-muted)', pointerEvents: 'none' }} />
               <input
                 id="login-password"
                 type={showPass ? 'text' : 'password'}
@@ -93,7 +93,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
-                style={{ position: 'absolute', right: 4, top: 4, padding: '5px 7px' }}
+                style={{ position: 'absolute', right: 4, top: '50%', transform: 'translateY(-50%)', padding: '5px 7px', minHeight: 'auto' }}
                 onClick={() => setShowPass((v) => !v)}
                 aria-label="Hiện hoặc ẩn mật khẩu"
               >
