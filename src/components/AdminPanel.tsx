@@ -2,18 +2,21 @@ import { useEffect, useState } from 'react';
 import {
   Activity,
   CheckCircle2,
+  Database,
   KeyRound,
   Loader2,
   Lock,
   Plus,
+  Save,
   Shield,
+  Sliders,
   Unlock,
   Users,
   X,
   XCircle,
 } from 'lucide-react';
 import { api, formatDateTime } from '../api/client';
-import type { AuditLogItem, UserInfo, UserRole } from '../types';
+import type { AuditLogItem, PricingConfigInfo, UserInfo, UserRole } from '../types';
 
 interface AdminPanelProps {
   currentUser: UserInfo;
@@ -29,14 +32,18 @@ const ACTION_LABELS: Record<string, string> = {
   update_catalog: 'Sửa bảng giá',
   delete_catalog: 'Xóa bảng giá',
   import_catalog: 'Import Excel giá',
+  update_pricing_config: 'Cập nhật giá tôn v6.0',
+  seed_oc_catalog: 'Nạp bảng ốc vít OC',
   create_user: 'Tạo tài khoản',
   update_user: 'Cập nhật tài khoản',
+  change_password: 'Đổi mật khẩu',
 };
 
 export function AdminPanel({ currentUser }: AdminPanelProps) {
-  const [subTab, setSubTab] = useState<'users' | 'audit'>('users');
+  const [subTab, setSubTab] = useState<'pricing' | 'users' | 'audit'>('pricing');
   const [users, setUsers] = useState<UserInfo[]>([]);
   const [logs, setLogs] = useState<AuditLogItem[]>([]);
+  const [pricingCfg, setPricingCfg] = useState<PricingConfigInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -46,6 +53,7 @@ export function AdminPanel({ currentUser }: AdminPanelProps) {
   const [newPassword, setNewPassword] = useState('');
   const [newRole, setNewRole] = useState<UserRole>('staff');
   const [saving, setSaving] = useState(false);
+  const [seedingOc, setSeedingOc] = useState(false);
 
   const [resetUser, setResetUser] = useState<UserInfo | null>(null);
   const [resetPass, setResetPass] = useState('');
@@ -53,9 +61,14 @@ export function AdminPanel({ currentUser }: AdminPanelProps) {
   const loadAdminData = async () => {
     setLoading(true);
     try {
-      const [u, l] = await Promise.all([api.listUsers(), api.listAuditLogs(80)]);
+      const [u, l, cfg] = await Promise.all([
+        api.listUsers(),
+        api.listAuditLogs(80),
+        api.getPricingConfig(),
+      ]);
       setUsers(u);
       setLogs(l);
+      setPricingCfg(cfg);
     } catch (err) {
       setNotice({ type: 'error', text: err instanceof Error ? err.message : 'Không tải được dữ liệu quản trị.' });
     } finally {
@@ -66,6 +79,40 @@ export function AdminPanel({ currentUser }: AdminPanelProps) {
   useEffect(() => {
     loadAdminData();
   }, []);
+
+  const handleSavePricing = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pricingCfg) return;
+    setSaving(true);
+    setNotice(null);
+    try {
+      const updated = await api.updatePricingConfig(pricingCfg);
+      setPricingCfg(updated);
+      setNotice({ type: 'success', text: 'Đã lưu cấu hình đơn giá gia công Bao_gia_v6.0.' });
+      const freshLogs = await api.listAuditLogs(80);
+      setLogs(freshLogs);
+    } catch (err) {
+      setNotice({ type: 'error', text: err instanceof Error ? err.message : 'Lỗi lưu đơn giá v6.0.' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSeedOc = async () => {
+    setSeedingOc(true);
+    setNotice(null);
+    try {
+      const res = await api.seedOcCatalog();
+      setNotice({
+        type: 'success',
+        text: `Đã đồng bộ bảng giá Bulong/Ecu/Thanh nối (sheet OC): +${res.created} mã mới, ~${res.updated} mã cập nhật.`,
+      });
+    } catch (err) {
+      setNotice({ type: 'error', text: err instanceof Error ? err.message : 'Lỗi nạp bảng giá OC.' });
+    } finally {
+      setSeedingOc(false);
+    }
+  };
 
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -128,10 +175,19 @@ export function AdminPanel({ currentUser }: AdminPanelProps) {
         <div>
           <h1 className="page-title">Quản trị &amp; Kiểm soát Admin tổng</h1>
           <p className="page-desc">
-            Quản lý tài khoản nhân viên/khách và theo dõi nhật ký chỉnh sửa, kiểm duyệt báo giá trên toàn hệ thống.
+            Cấu hình đơn giá gia công tôn v6.0 (vnđ/kg), quản lý tài khoản nhân viên và kiểm soát nhật ký hệ thống.
           </p>
         </div>
         <div className="header-actions">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={seedingOc}
+            onClick={handleSeedOc}
+          >
+            {seedingOc ? <Loader2 size={15} className="spin" /> : <Database size={15} />}
+            Nạp bảng ốc vít &amp; nối (OC)
+          </button>
           <button type="button" className="btn btn-primary" onClick={() => setCreateOpen(true)}>
             <Plus size={15} />
             Tạo tài khoản mới
@@ -149,6 +205,14 @@ export function AdminPanel({ currentUser }: AdminPanelProps) {
       <div className="mode-tabs">
         <button
           type="button"
+          className={`mode-tab ${subTab === 'pricing' ? 'active' : ''}`}
+          onClick={() => setSubTab('pricing')}
+        >
+          <Sliders size={15} />
+          Đơn giá gia công v6.0 (vnđ/kg)
+        </button>
+        <button
+          type="button"
           className={`mode-tab ${subTab === 'users' ? 'active' : ''}`}
           onClick={() => setSubTab('users')}
         >
@@ -161,7 +225,7 @@ export function AdminPanel({ currentUser }: AdminPanelProps) {
           onClick={() => setSubTab('audit')}
         >
           <Activity size={15} />
-          Nhật ký chỉnh sửa &amp; kiểm soát ({logs.length})
+          Nhật ký kiểm soát ({logs.length})
         </button>
       </div>
 
@@ -171,6 +235,128 @@ export function AdminPanel({ currentUser }: AdminPanelProps) {
             <Loader2 size={22} className="spin" />
             <p>Đang tải dữ liệu quản trị...</p>
           </div>
+        </div>
+      ) : subTab === 'pricing' && pricingCfg ? (
+        <div className="panel">
+          <div className="panel-header">
+            <h2 className="panel-title">Thông số công thức Bao_gia_v6.0 (Cơ điện Tuấn Anh)</h2>
+          </div>
+          <form className="panel-body" onSubmit={handleSavePricing}>
+            <div className="meta-grid">
+              <div>
+                <label className="field-label">Máng cáp thẳng (vnđ/kg)</label>
+                <input
+                  type="number"
+                  step={500}
+                  className="input mono"
+                  value={pricingCfg.mc_per_kg}
+                  onChange={(e) => setPricingCfg({ ...pricingCfg, mc_per_kg: Number(e.target.value) })}
+                />
+              </div>
+              <div>
+                <label className="field-label">Phụ kiện máng L/T/X/Co (vnđ/kg)</label>
+                <input
+                  type="number"
+                  step={500}
+                  className="input mono"
+                  value={pricingCfg.mc_fitting_per_kg}
+                  onChange={(e) => setPricingCfg({ ...pricingCfg, mc_fitting_per_kg: Number(e.target.value) })}
+                />
+              </div>
+              <div>
+                <label className="field-label">Thang cáp thẳng (vnđ/kg)</label>
+                <input
+                  type="number"
+                  step={500}
+                  className="input mono"
+                  value={pricingCfg.tc_per_kg}
+                  onChange={(e) => setPricingCfg({ ...pricingCfg, tc_per_kg: Number(e.target.value) })}
+                />
+              </div>
+              <div>
+                <label className="field-label">Nắp thang cáp (vnđ/kg)</label>
+                <input
+                  type="number"
+                  step={500}
+                  className="input mono"
+                  value={pricingCfg.tc_cover_per_kg}
+                  onChange={(e) => setPricingCfg({ ...pricingCfg, tc_cover_per_kg: Number(e.target.value) })}
+                />
+              </div>
+              <div>
+                <label className="field-label">Phụ kiện thang L/T/X/Co (vnđ/kg)</label>
+                <input
+                  type="number"
+                  step={500}
+                  className="input mono"
+                  value={pricingCfg.tc_fitting_per_kg}
+                  onChange={(e) => setPricingCfg({ ...pricingCfg, tc_fitting_per_kg: Number(e.target.value) })}
+                />
+              </div>
+              <div>
+                <label className="field-label">Vỏ tủ điện (vnđ/kg)</label>
+                <input
+                  type="number"
+                  step={500}
+                  className="input mono"
+                  value={pricingCfg.vt_per_kg}
+                  onChange={(e) => setPricingCfg({ ...pricingCfg, vt_per_kg: Number(e.target.value) })}
+                />
+              </div>
+              <div>
+                <label className="field-label">Hệ số Mạ kẽm nhúng nóng</label>
+                <input
+                  type="number"
+                  step={0.05}
+                  className="input mono"
+                  value={pricingCfg.hot_dip_galv_multiplier}
+                  onChange={(e) => setPricingCfg({ ...pricingCfg, hot_dip_galv_multiplier: Number(e.target.value) })}
+                />
+              </div>
+              <div>
+                <label className="field-label">Hệ số Inox 304</label>
+                <input
+                  type="number"
+                  step={0.1}
+                  className="input mono"
+                  value={pricingCfg.inox_multiplier}
+                  onChange={(e) => setPricingCfg({ ...pricingCfg, inox_multiplier: Number(e.target.value) })}
+                />
+              </div>
+              <div>
+                <label className="field-label">Chiều dài cây tiêu chuẩn (mm)</label>
+                <input
+                  type="number"
+                  step={100}
+                  className="input mono"
+                  value={pricingCfg.default_length_mm}
+                  onChange={(e) => setPricingCfg({ ...pricingCfg, default_length_mm: Number(e.target.value) })}
+                />
+              </div>
+              <div>
+                <label className="field-label">Người liên hệ trên mẫu Excel</label>
+                <input
+                  className="input"
+                  value={pricingCfg.sender_contact_name}
+                  onChange={(e) => setPricingCfg({ ...pricingCfg, sender_contact_name: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="field-label">Số điện thoại trên mẫu Excel</label>
+                <input
+                  className="input mono"
+                  value={pricingCfg.sender_phone}
+                  onChange={(e) => setPricingCfg({ ...pricingCfg, sender_phone: e.target.value })}
+                />
+              </div>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
+              <button type="submit" className="btn btn-primary" disabled={saving}>
+                {saving ? <Loader2 size={15} className="spin" /> : <Save size={15} />}
+                Lưu cấu hình đơn giá v6.0
+              </button>
+            </div>
+          </form>
         </div>
       ) : subTab === 'users' ? (
         <div className="panel">

@@ -43,13 +43,36 @@ interface QuoteWorkspaceProps {
 }
 
 function computeTotals(items: DraftQuoteItem[], discountPercent: number, vatPercent: number) {
-  const subtotal = items.reduce((sum, it) => sum + Math.round((it.quantity || 0) * (it.unit_price || 0)), 0);
-  const disc = Math.round(subtotal * (Math.min(Math.max(discountPercent || 0, 0), 100) / 100));
+  const discRate = Math.min(Math.max(discountPercent || 0, 0), 100);
+  const defaultVat = Math.min(Math.max(vatPercent ?? 10, 0), 100);
+  const discFactor = 1 - discRate / 100;
+
+  let subtotal = 0;
+  let vat8Raw = 0;
+  let vat10Raw = 0;
+
+  for (const it of items) {
+    const line = Math.round((it.quantity || 0) * (it.unit_price || 0));
+    subtotal += line;
+    const rate = it.vat_rate !== undefined && it.vat_rate !== null ? Number(it.vat_rate) : defaultVat;
+    const taxableLine = line * discFactor;
+    if (Math.abs(rate - 8) < 0.01) {
+      vat8Raw += taxableLine * 0.08;
+    } else if (rate > 0) {
+      vat10Raw += taxableLine * (rate / 100);
+    }
+  }
+
+  const disc = Math.round(subtotal * (discRate / 100));
   const taxable = Math.max(subtotal - disc, 0);
-  const vat = Math.round(taxable * (Math.min(Math.max(vatPercent || 0, 0), 100) / 100));
+  const vat8 = Math.round(vat8Raw);
+  const vat10 = Math.round(vat10Raw);
+  const vat = vat8 + vat10;
   return {
     subtotal,
     discount_amount: disc,
+    vat8_amount: vat8,
+    vat10_amount: vat10,
     vat_amount: vat,
     total_amount: taxable + vat,
   };
@@ -958,6 +981,29 @@ export function QuoteWorkspace({
                 {statusCounts.unmatched > 0 && (
                   <span className="stat-chip unmatched">Chưa có giá: {statusCounts.unmatched}</span>
                 )}
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  disabled={isLockedForStaff}
+                  onClick={async () => {
+                    try {
+                      const res = await api.autoAccessories(items, discountPercent, vatPercent);
+                      setItems(res.items);
+                      setParseNotice({
+                        type: 'success',
+                        text: 'Đã tự tính thêm Thanh nối (=SL/2.5×2, VAT 10%) và Ecu + bulong M6 (=SL_nối×6, VAT 8%).',
+                      });
+                    } catch (err) {
+                      setParseNotice({
+                        type: 'error',
+                        text: err instanceof Error ? err.message : 'Không thể tự thêm phụ kiện.',
+                      });
+                    }
+                  }}
+                >
+                  <Sparkles size={14} />
+                  + Nối &amp; Bulong
+                </button>
                 <button type="button" className="btn btn-secondary btn-sm" onClick={addBlankRow} disabled={isLockedForStaff}>
                   <Plus size={14} />
                   Thêm dòng
@@ -1071,14 +1117,15 @@ export function QuoteWorkspace({
                     <th style={{ minWidth: 200 }}>Tên thiết bị / Vật tư</th>
                     <th style={{ minWidth: 140 }}>Thông số</th>
                     <th style={{ width: 105 }}>Hãng</th>
-                    <th style={{ width: 72 }}>ĐVT</th>
-                    <th className="num" style={{ width: 82 }}>
+                    <th style={{ width: 68 }}>ĐVT</th>
+                    <th className="num" style={{ width: 78 }}>
                       SL
                     </th>
-                    <th className="num" style={{ width: 132 }}>
+                    <th className="num" style={{ width: 126 }}>
                       Đơn giá (VNĐ)
                     </th>
-                    <th className="num" style={{ width: 138 }}>
+                    <th style={{ width: 76, textAlign: 'center' }}>VAT</th>
+                    <th className="num" style={{ width: 136 }}>
                       Thành tiền
                     </th>
                     <th style={{ width: 44 }} />
@@ -1087,7 +1134,7 @@ export function QuoteWorkspace({
                 <tbody>
                   {activeSheetItemsWithIdx.length === 0 ? (
                     <tr>
-                      <td colSpan={10}>
+                      <td colSpan={11}>
                         <div className="empty-state" style={{ padding: '28px 16px' }}>
                           <p>
                             Sheet <strong>{activeSheet}</strong> chưa có dòng nào. Hãy bấm <strong>Thêm dòng</strong> hoặc chạy bóc tách ở trên.
@@ -1098,6 +1145,7 @@ export function QuoteWorkspace({
                   ) : (
                     activeSheetItemsWithIdx.map(({ item, globalIdx }, localIdx) => {
                       const isExpanded = expandedRow === globalIdx;
+                      const effectiveVat = item.vat_rate !== undefined && item.vat_rate !== null ? item.vat_rate : vatPercent;
                       return (
                         <Fragment key={globalIdx}>
                           <tr>
@@ -1186,6 +1234,19 @@ export function QuoteWorkspace({
                                 onChange={(e) => updateItemField(globalIdx, 'unit_price', Number(e.target.value))}
                               />
                             </td>
+                            <td>
+                              <select
+                                className="cell-input mono"
+                                style={{ textAlign: 'center', padding: '4px 2px' }}
+                                disabled={isLockedForStaff}
+                                value={effectiveVat}
+                                onChange={(e) => updateItemField(globalIdx, 'vat_rate', Number(e.target.value))}
+                              >
+                                <option value={10}>10%</option>
+                                <option value={8}>8%</option>
+                                <option value={0}>0%</option>
+                              </select>
+                            </td>
                             <td className="num" style={{ fontWeight: 600 }}>
                               {formatVnd(Math.round((item.quantity || 0) * (item.unit_price || 0)))}
                             </td>
@@ -1204,7 +1265,7 @@ export function QuoteWorkspace({
                           </tr>
                           {isExpanded && (
                             <tr className="suggestion-row">
-                              <td colSpan={10}>
+                              <td colSpan={11}>
                                 <div
                                   style={{
                                     display: 'flex',
@@ -1288,7 +1349,7 @@ export function QuoteWorkspace({
                 </div>
                 <div className="rate-box">
                   <label className="field-label" htmlFor="vat-rate">
-                    Thuế VAT (%)
+                    VAT mặc định (%)
                   </label>
                   <input
                     id="vat-rate"
@@ -1312,19 +1373,25 @@ export function QuoteWorkspace({
                   </div>
                 )}
                 <div className="total-line">
-                  <span>Cộng tiền hàng ({sheets.length} sheet)</span>
+                  <span>TỔNG GIÁ TRỊ TRƯỚC THUẾ ({sheets.length} sheet)</span>
                   <span className="val">{formatVnd(grandSummary.subtotal)} đ</span>
                 </div>
+                {discountPercent > 0 && (
+                  <div className="total-line">
+                    <span>Chiết khấu ({discountPercent}%)</span>
+                    <span className="val">- {formatVnd(grandSummary.discount_amount)} đ</span>
+                  </div>
+                )}
                 <div className="total-line">
-                  <span>Chiết khấu ({discountPercent}%)</span>
-                  <span className="val">- {formatVnd(grandSummary.discount_amount)} đ</span>
+                  <span>THUẾ GTGT 8%</span>
+                  <span className="val">+ {formatVnd(grandSummary.vat8_amount)} đ</span>
                 </div>
                 <div className="total-line">
-                  <span>Thuế GTGT / VAT ({vatPercent}%)</span>
-                  <span className="val">+ {formatVnd(grandSummary.vat_amount)} đ</span>
+                  <span>THUẾ GTGT 10%</span>
+                  <span className="val">+ {formatVnd(grandSummary.vat10_amount)} đ</span>
                 </div>
                 <div className="total-line grand">
-                  <span>TỔNG THANH TOÁN</span>
+                  <span>TỔNG GIÁ TRỊ SAU THUẾ</span>
                   <span className="val">{formatVnd(grandSummary.total_amount)} đ</span>
                 </div>
               </div>

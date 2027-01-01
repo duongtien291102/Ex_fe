@@ -96,6 +96,21 @@ export type MatchStatus = 'exact' | 'suggested' | 'unmatched';
 export type SourceType = 'message' | 'schematic' | 'document';
 export type ReviewStatus = 'draft' | 'approved' | 'needs_fix';
 
+export interface PricingConfigInfo {
+  mc_per_kg: number;
+  mc_fitting_per_kg: number;
+  tc_per_kg: number;
+  tc_cover_per_kg: number;
+  tc_fitting_per_kg: number;
+  vt_per_kg: number;
+  hot_dip_galv_multiplier: number;
+  inox_multiplier: number;
+  default_length_mm: number;
+  steel_density: number;
+  sender_contact_name: string;
+  sender_phone: string;
+}
+
 export interface DraftQuoteItem {
   sheet_name: string;
   price_item_id: number | null;
@@ -107,6 +122,7 @@ export interface DraftQuoteItem {
   unit: string;
   quantity: number;
   unit_price: number;
+  vat_rate?: number | null;
   line_total: number;
   match_status: MatchStatus;
   match_score: number;
@@ -119,6 +135,8 @@ export interface QuoteSummaryNumbers {
   discount_percent: number;
   discount_amount: number;
   vat_percent: number;
+  vat8_amount?: number;
+  vat10_amount?: number;
   vat_amount: number;
   total_amount: number;
 }
@@ -202,6 +220,7 @@ export interface QuoteDetail {
     unit: string;
     quantity: number;
     unit_price: number;
+    vat_rate?: number;
     line_total: number;
     match_status: MatchStatus;
     match_score: number;

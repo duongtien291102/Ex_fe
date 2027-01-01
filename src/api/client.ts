@@ -1,15 +1,18 @@
 import type {
   AttachmentItem,
   AuditLogItem,
+  DraftQuoteItem,
   ExcelInspectResponse,
   HealthStatus,
   LoginResponse,
   ParseResponse,
   PriceItem,
   PriceItemPayload,
+  PricingConfigInfo,
   QuoteCreatePayload,
   QuoteDetail,
   QuoteListItem,
+  QuoteSummaryNumbers,
   QuoteUpdatePayload,
   ReviewStatus,
   UserInfo,
@@ -344,6 +347,37 @@ export const api = {
 
   async deleteAttachment(id: number): Promise<{ deleted: boolean }> {
     return requestJson<{ deleted: boolean }>(`/api/attachments/${id}`, { method: 'DELETE' });
+  },
+
+  // ---------- Bao_gia_v6.0 Pricing Config & Auto Accessories ----------
+  getPricingConfig(): Promise<PricingConfigInfo> {
+    return requestJson<PricingConfigInfo>('/api/pricing-config');
+  },
+
+  updatePricingConfig(payload: Partial<PricingConfigInfo>): Promise<PricingConfigInfo> {
+    return requestJson<PricingConfigInfo>('/api/pricing-config', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  seedOcCatalog(): Promise<{ created: number; updated: number; total: number }> {
+    return requestJson('/api/pricing-config/seed-oc', { method: 'POST' });
+  },
+
+  autoAccessories(
+    items: DraftQuoteItem[],
+    discountPercent = 0,
+    vatPercent = 10
+  ): Promise<{ items: DraftQuoteItem[]; summary: QuoteSummaryNumbers }> {
+    return requestJson('/api/quotes/auto-accessories', {
+      method: 'POST',
+      body: JSON.stringify({
+        items,
+        discount_percent: discountPercent,
+        vat_percent: vatPercent,
+      }),
+    });
   },
 };
 
